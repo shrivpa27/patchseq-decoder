@@ -5,7 +5,7 @@ Patch-seq neurons on animals the model never saw?**
 
 Final project, MCB 493 NA (Neurophysiological Analysis), UIUC, Fall 2026.
 
-## Headline result
+## Final result
 
 A leak-free ridge decoder (detection filter → scaling → PCA → ridge) predicts ISI CV
 above chance on held-out animals (**R² = 0.224**; grouped-CV R² = 0.210 across 253
@@ -21,6 +21,18 @@ adjusted p < 0.0001), in the predicted direction.
 
 ![permutation nulls vs real score](figures/fig2_result_nulls.png)
 
+## Results at a glance
+
+| model | animal-grouped CV R² (mean ± SD of folds) | held-out animals R² |
+|---|---|---|
+| core: Kcnq2, Kcnq3, Kcnc1 | 0.046 ± 0.038 | 0.066 |
+| family: 99 Kcn* genes | 0.210 ± 0.032 | 0.224 |
+| family, batch-grouped CV | 0.156 (folds −0.019 … +0.376) | — |
+
+Pooled out-of-fold R² = 0.207; 95% hierarchical bootstrap CI (animals as n) [0.143, 0.272].
+Nested gain over class+layer: ΔR² ≤ 0 in all five CV folds; +0.010 on the locked held-out
+split (negligible).
+
 ## Data (not stored in this repo)
 
 - Scala et al. (2021), *Nature* 598:144–150 — mouse motor cortex Patch-seq
@@ -32,14 +44,14 @@ adjusted p < 0.0001), in the predicted direction.
 ## Methods (pre-specified)
 
 - CPM + log1p; two feature sets only: 3 core genes (Kcnq2, Kcnq3, Kcnc1) and the 99-gene
-  Kcn* family with an **in-fold** ≥ 10% detection filter (~61 genes kept/fold)
+  Kcn* family with an **in-fold** ≥ 10% detection filter (~62 genes kept/fold)
 - All fitting inside GroupKFold folds (animal: 253 groups; sequencing batch: 12 groups);
   assertions verify zero train/test group overlap and all 9 classes in every training fold
 - Hyperparameters tuned on development animals only (203 animals / 765 cells); scored
   once on 50 held-out animals / 176 cells
 - Inference: 200-draw global and within-class permutation nulls (Phipson & Smyth +1
   correction); 10,000-draw hierarchical bootstrap on pooled out-of-fold R²; nested
-  residual-pathway test vs class+layer dummies; Holm correction with learning curves
+  residual-pathway test vs class+layer dummies; Holm correction across six pre-specified univariate tests; averaged learning curves
 
 ## Run it
 
@@ -69,7 +81,9 @@ Seed = 493; scikit-learn ≥ 1.6 (asserted in the notebook)
 - Bootstrap CIs condition on fixed fits (test-set sampling variability only)
 - mRNA abundance is a proxy for conductance(correlation is not causation)
 - Batch-split performance is heterogeneous (folds −0.019 to +0.376)
-
+- Within the IT subclass alone (n = 162) the family model fails (R² = −1.66): the signal
+  is between-type
+  
 ## Citations
 
 - Scala, F. et al. Phenotypic variation within and across transcriptomic cell types in
